@@ -1,0 +1,71 @@
+{% extends 'base.html' %}
+{% block title %}Search — {% endblock %}
+
+{% block body %}
+<style>
+  .search-page { padding: 5rem 0; background: var(--soft-gray); min-height: 60vh; }
+  .search-bar-fancy {
+    position: relative;
+    max-width: 560px;
+    margin: 1.5rem auto 0;
+  }
+  .search-bar-fancy input {
+    width: 100%;
+    padding: 1rem 1.2rem 1rem 3.2rem;
+    border: 2px solid rgba(244,114,182,0.3);
+    border-radius: 50px;
+    font-size: 1rem;
+    background: white;
+    color: var(--text-dark);
+    outline: none;
+    transition: all 0.3s;
+    box-shadow: 0 4px 20px rgba(244,114,182,0.1);
+    font-family: 'DM Sans', sans-serif;
+  }
+  .search-bar-fancy input:focus { border-color: var(--pink-deep); box-shadow: 0 4px 30px rgba(236,72,153,0.2); }
+  .search-bar-fancy .search-icon-fancy { position:absolute;left:1.1rem;top:50%;transform:translateY(-50%);color:var(--pink-deep);font-size:1.1rem;pointer-events:none; }
+  .search-bar-fancy button { position:absolute;right:6px;top:50%;transform:translateY(-50%);background:var(--grad-pink);border:none;color:white;border-radius:50px;padding:0.55rem 1.4rem;font-weight:600;font-size:0.9rem;transition:all 0.3s; }
+  .search-bar-fancy button:hover { transform:translateY(-50%) scale(1.05); }
+  .result-alert { border-radius: 14px; padding: 1.2rem 1.5rem; font-size: 0.95rem; font-weight: 500; }
+</style>
+
+<section class="search-page">
+  <div class="container text-center">
+    <div data-aos="fade-up">
+      <div class="section-badge">🔍 Search</div>
+      <h1 class="mt-2 mb-1" style="font-size:clamp(1.8rem,4vw,2.6rem);">
+        Find Your <span style="background:var(--grad-pink);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Sweet Spot</span>
+      </h1>
+      <p style="color:var(--text-mid);">Search for flavors, categories, and more.</p>
+
+      <form class="search-bar-fancy" method="GET" action="/search">
+        <i class="bi bi-search search-icon-fancy"></i>
+        <input type="search" name="query" placeholder="chocolate, mango, family pack..." autofocus />
+        <button type="submit">Go</button>
+      </form>
+    </div>
+
+    {% if result %}
+    <div class="mt-4 d-flex justify-content-center">
+      {% if result == "shake" %}
+        <div class="alert alert-success result-alert">
+          🥤 Shake results found! Redirecting...
+        </div>
+      {% elif result == "icecream" %}
+        <div class="alert alert-info result-alert">
+          🍦 Ice Cream results found! Redirecting...
+        </div>
+      {% elif result == "family" %}
+        <div class="alert alert-warning result-alert">
+          👨‍👩‍👧 Family Pack available! Redirecting...
+        </div>
+      {% elif result == "notfound" %}
+        <div class="alert result-alert" style="background:#fce7f3;color:var(--pink-deep);border:1px solid rgba(244,114,182,0.3);">
+          😔 No results found. Try a different keyword!
+        </div>
+      {% endif %}
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

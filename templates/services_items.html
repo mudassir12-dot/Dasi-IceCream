@@ -1,0 +1,177 @@
+{% extends 'base.html' %}
+{% block title %}{{ category|capfirst }} — {% endblock %}
+
+{% block body %}
+<style>
+  .items-hero {
+    background: linear-gradient(135deg, #fce7f3 0%, #fff8f1 100%);
+    padding: 3.5rem 0 2.5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .items-hero h1 { font-size: clamp(1.8rem,4vw,2.8rem); font-weight: 900; }
+
+  /* Product Card */
+  .p-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    border: 1px solid rgba(244,114,182,0.12);
+    transition: all 0.4s cubic-bezier(.4,0,.2,1);
+    box-shadow: 0 4px 20px rgba(107,60,46,0.08);
+    height: 100%;
+    display: flex; flex-direction: column;
+  }
+  .p-card:hover {
+    transform: translateY(-10px) scale(1.01);
+    box-shadow: 0 24px 60px rgba(244,114,182,0.22);
+    border-color: rgba(244,114,182,0.35);
+  }
+  .p-card-img {
+    height: 240px;
+    overflow: hidden;
+    position: relative;
+  }
+  .p-card-img img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+  }
+  .p-card:hover .p-card-img img { transform: scale(1.1); }
+  .p-card-img-overlay {
+    position: absolute;
+    top: 0;left:0;right:0;bottom:0;
+    background: linear-gradient(to bottom, transparent 60%, rgba(255,255,255,0.4));
+  }
+  .p-card-body {
+    padding: 1.3rem 1.5rem 1.5rem;
+    flex: 1;
+    display: flex; flex-direction: column;
+  }
+  .p-card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 0.3rem;
+  }
+  .p-card-price {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--pink-deep);
+    margin-bottom: 1rem;
+  }
+  .p-card-price span { font-size: 0.8rem; color: var(--text-mid); font-weight: 500; }
+  .p-card-actions { margin-top: auto; display: flex; gap: 0.6rem; }
+  .btn-view {
+    flex: 1;
+    background: var(--pink-light);
+    color: var(--pink-deep);
+    border: 2px solid rgba(244,114,182,0.25);
+    border-radius: 50px;
+    padding: 0.55rem;
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-view:hover { background: var(--pink-deep); color: white; border-color: transparent; }
+  .btn-buy {
+    flex: 1.5;
+    background: var(--grad-pink);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 0.55rem;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-align: center;
+    text-decoration: none;
+    transition: all 0.35s;
+    box-shadow: 0 4px 16px rgba(236,72,153,0.3);
+    position: relative; overflow: hidden;
+  }
+  .btn-buy::before {
+    content: '';
+    position: absolute;
+    top:0;left:-100%;width:100%;height:100%;
+    background: linear-gradient(90deg,transparent,rgba(255,255,255,0.2),transparent);
+    transition: left 0.4s;
+  }
+  .p-card:hover .btn-buy::before { left: 100%; }
+  .btn-buy:hover { transform: scale(1.04); box-shadow: 0 8px 25px rgba(236,72,153,0.45); color: white; }
+
+  /* Empty State */
+  .empty-state {
+    text-align: center;
+    padding: 5rem 2rem;
+  }
+  .empty-state-emoji { font-size: 5rem; animation: floatY 4s ease-in-out infinite; }
+</style>
+
+<!-- Page Hero -->
+<section class="items-hero">
+  <div style="position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(circle at 20% 50%,rgba(244,114,182,0.1),transparent 60%),radial-gradient(circle at 80% 30%,rgba(200,129,92,0.08),transparent 50%);pointer-events:none;"></div>
+  <div class="container position-relative" data-aos="fade-up">
+    <div class="section-badge">
+      {% if category == 'icecream' %}🍦 Ice Cream
+      {% elif category == 'shake' %}🥤 Shakes
+      {% else %}👨‍👩‍👧 Family Pack{% endif %}
+    </div>
+    <h1 class="mt-2">
+      <span style="background:var(--grad-pink);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">{{ category|capfirst }}</span>
+      &nbsp;Collection
+    </h1>
+    <p style="color:var(--text-mid);max-width:450px;margin:0.8rem auto 0;">
+      {% if category == 'icecream' %}Handcrafted scoops in the most irresistible flavors you'll ever taste.
+      {% elif category == 'shake' %}Thick, creamy shakes blended to perfection — sip happiness.
+      {% else %}Big flavors, bigger smiles. The perfect pack for the whole family.{% endif %}
+    </p>
+    <a href="/services" class="btn-dasi-outline mt-3 d-inline-block" style="font-size:0.85rem;padding:0.4rem 1.2rem;">
+      <i class="bi bi-arrow-left me-1"></i> Back to Menu
+    </a>
+  </div>
+</section>
+
+<!-- Products Grid -->
+<section style="padding:4rem 0 5rem;background:var(--soft-gray);">
+  <div class="container">
+    {% if items %}
+      <div class="row g-4">
+        {% for item in items %}
+        <div class="col-md-4 col-sm-6" data-aos="fade-up" data-aos-delay="{{ forloop.counter0|add:0 }}00">
+          <div class="p-card">
+            <div class="p-card-img">
+              <img src="{{ item.image.url }}" alt="{{ item.name }}" />
+              <div class="p-card-img-overlay"></div>
+            </div>
+            <div class="p-card-body">
+              <div class="p-card-name">{{ item.name }}</div>
+              {% if item.price %}
+              <div class="p-card-price">Rs {{ item.price }} <span>/ serving</span></div>
+              {% endif %}
+              <div class="p-card-actions">
+                <a href="/product/{{ item.id }}" class="btn-view">
+                  <i class="bi bi-eye me-1"></i>Details
+                </a>
+                <a href="/add-to-cart/{{ item.id }}" class="btn-buy">
+                  <i class="bi bi-bag-plus me-1"></i>Add to Cart
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="empty-state" data-aos="zoom-in">
+        <div class="empty-state-emoji">🍦</div>
+        <h3 class="mt-3" style="font-family:'Playfair Display',serif;">Coming Soon!</h3>
+        <p style="color:var(--text-mid);">We're crafting something delicious. Check back shortly!</p>
+        <a href="/services" class="btn-dasi-primary mt-3">Browse Other Categories</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

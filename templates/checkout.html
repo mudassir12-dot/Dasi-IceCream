@@ -1,0 +1,262 @@
+{% extends 'base.html' %}
+{% block title %}Order Confirmed — {% endblock %}
+
+{% block body %}
+<style>
+  .checkout-section {
+    min-height: 80vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5rem 1rem;
+    background: linear-gradient(135deg, #fce7f3 0%, #fff8f1 50%, #ffedd5 100%);
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Floating confetti-like decorations */
+  .confetti-piece {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.18;
+    pointer-events: none;
+    animation: floatY var(--dur, 5s) ease-in-out infinite;
+    animation-delay: var(--delay, 0s);
+  }
+
+  /* Success Card */
+  .success-card {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: 3.5rem 3rem;
+    text-align: center;
+    max-width: 560px;
+    width: 100%;
+    box-shadow: 0 24px 80px rgba(244, 114, 182, 0.18);
+    border: 1px solid rgba(244, 114, 182, 0.15);
+    position: relative;
+    z-index: 2;
+    animation: bounceIn 0.7s cubic-bezier(.4, 0, .2, 1) both;
+  }
+
+  /* Animated check circle */
+  .check-circle {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    background: var(--grad-pink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1.8rem;
+    font-size: 2.8rem;
+    box-shadow: 0 12px 40px rgba(236, 72, 153, 0.35);
+    animation: bounceIn 0.8s 0.2s cubic-bezier(.4, 0, .2, 1) both, pulse-glow 3s 1s ease-in-out infinite;
+    position: relative;
+  }
+
+  .check-circle::after {
+    content: '';
+    position: absolute;
+    inset: -6px;
+    border-radius: 50%;
+    border: 3px solid rgba(244, 114, 182, 0.3);
+    animation: spin-slow 8s linear infinite;
+  }
+
+  .success-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 2.4rem);
+    font-weight: 900;
+    margin-bottom: 0.6rem;
+    line-height: 1.2;
+  }
+
+  .success-title span {
+    background: var(--grad-pink);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .success-sub {
+    color: var(--text-mid);
+    font-size: 0.97rem;
+    line-height: 1.75;
+    max-width: 400px;
+    margin: 0 auto 2rem;
+  }
+
+  /* Order info strip */
+  .order-strip {
+    background: var(--pink-light);
+    border-radius: 16px;
+    padding: 1.1rem 1.4rem;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(244, 114, 182, 0.2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.6rem;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--pink-deep);
+  }
+
+  /* Steps */
+  .order-steps {
+    display: flex;
+    justify-content: center;
+    gap: 0;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+
+  .order-steps::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 15%;
+    right: 15%;
+    height: 2px;
+    background: linear-gradient(90deg, var(--pink-deep), var(--pink-light));
+    z-index: 0;
+  }
+
+  .step-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex: 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .step-dot {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    border: 2px solid transparent;
+    transition: all 0.3s;
+  }
+
+  .step-dot.done {
+    background: var(--grad-pink);
+    color: white;
+    box-shadow: 0 4px 14px rgba(236, 72, 153, 0.35);
+  }
+
+  .step-dot.pending {
+    background: var(--pink-light);
+    color: var(--pink-deep);
+    border-color: rgba(244, 114, 182, 0.3);
+  }
+
+  .step-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--text-mid);
+    text-align: center;
+    letter-spacing: 0.3px;
+  }
+
+  .step-label.active { color: var(--pink-deep); }
+
+  /* Action buttons */
+  .action-row {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  /* Bottom wave */
+  .checkout-wave {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+  }
+</style>
+
+<section class="checkout-section">
+  <!-- Background decorations -->
+  <span class="confetti-piece" style="top:8%;left:6%;--dur:5s;--delay:0s;">🍦</span>
+  <span class="confetti-piece" style="top:15%;right:8%;--dur:4s;--delay:0.5s;">🌸</span>
+  <span class="confetti-piece" style="top:40%;left:3%;--dur:6s;--delay:1s;font-size:1.4rem;">⭐</span>
+  <span class="confetti-piece" style="top:60%;right:5%;--dur:5.5s;--delay:0.3s;">🥤</span>
+  <span class="confetti-piece" style="bottom:20%;left:10%;--dur:4.5s;--delay:0.8s;font-size:1.6rem;">🎉</span>
+  <span class="confetti-piece" style="bottom:15%;right:12%;--dur:5s;--delay:1.2s;font-size:1.3rem;">💗</span>
+  <span class="confetti-piece" style="top:50%;left:50%;--dur:7s;--delay:0.2s;font-size:1.2rem;opacity:0.08;">🍨</span>
+
+  <div class="success-card" data-aos="zoom-in">
+
+    <!-- Animated check icon -->
+    <div class="check-circle">🎉</div>
+
+    <!-- Title -->
+    <h1 class="success-title">
+      Order Placed<br><span>Successfully!</span>
+    </h1>
+    <p class="success-sub">
+      Thank you for choosing DaSi IceCream! Your delicious treats are being prepared with love and will be ready soon. 🍦🥤
+    </p>
+
+    <!-- Order reference strip -->
+    <div class="order-strip">
+      <i class="bi bi-receipt-cutoff"></i>
+      Your order has been confirmed &amp; is being processed
+    </div>
+
+    <!-- Order progress steps -->
+    <div class="order-steps">
+      <div class="step-item">
+        <div class="step-dot done"><i class="bi bi-check-lg"></i></div>
+        <div class="step-label active">Confirmed</div>
+      </div>
+      <div class="step-item">
+        <div class="step-dot pending">👨‍🍳</div>
+        <div class="step-label">Preparing</div>
+      </div>
+      <div class="step-item">
+        <div class="step-dot pending"><i class="bi bi-truck"></i></div>
+        <div class="step-label">On the Way</div>
+      </div>
+      <div class="step-item">
+        <div class="step-dot pending">😊</div>
+        <div class="step-label">Delivered</div>
+      </div>
+    </div>
+
+    <!-- Action buttons -->
+    <div class="action-row">
+      <a href="/" class="btn-dasi-primary">
+        <i class="bi bi-house-heart me-2"></i>Back to Home
+      </a>
+      <a href="/services" class="btn-dasi-outline">
+        <i class="bi bi-bag-heart me-2"></i>Order More
+      </a>
+    </div>
+
+    <!-- Small reassurance line -->
+    <p style="margin-top:2rem;font-size:0.78rem;color:var(--text-mid);">
+      <i class="bi bi-shield-check text-success me-1"></i>
+      Secure checkout · Hygienic packaging · Fresh every time
+    </p>
+
+  </div>
+
+  <!-- Bottom wave decoration -->
+  <div class="checkout-wave">
+    <svg viewBox="0 0 1440 80" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:80px;opacity:0.3;">
+      <path d="M0,40 C360,80 1080,0 1440,40 L1440,80 L0,80 Z" fill="rgba(244,114,182,0.2)"/>
+    </svg>
+  </div>
+</section>
+{% endblock %}

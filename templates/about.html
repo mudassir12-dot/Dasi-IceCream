@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% block title %}About Us — {% endblock %}
+
+{% block body %}
+<style>
+  /* About Hero */
+  .about-hero {
+    position: relative;
+    height: 55vh;
+    min-height: 380px;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .about-hero-bg {
+    position: absolute; inset: 0;
+    background: url('https://images.unsplash.com/photo-1505252585461-04db1eb84625?w=1400&q=80') center/cover;
+  }
+  .about-hero-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(107,60,46,0.7) 0%, rgba(45,27,20,0.8) 100%);
+  }
+  .about-hero-content { position: relative; z-index: 2; text-align: center; }
+  .about-hero-content h1 { font-size: clamp(2.2rem,5vw,3.5rem); color: white; font-weight: 900; }
+  .about-hero-content p { color: rgba(255,255,255,0.8); font-size: 1.05rem; max-width: 400px; margin: 0 auto; }
+
+  /* Floating scroll indicator */
+  .scroll-down { animation: floatY 2s ease-in-out infinite; }
+
+  /* Story Section */
+  .story-section { padding: 5rem 0; background: white; }
+  .story-img {
+    border-radius: var(--radius-xl);
+    height: 440px;
+    width: 100%;
+    object-fit: cover;
+    box-shadow: 0 20px 60px rgba(107,60,46,0.18);
+  }
+  .story-text h2 { font-size: clamp(1.8rem,3.5vw,2.6rem); font-weight: 900; }
+  .story-text p { color: var(--text-mid); line-height: 1.85; font-size: 0.96rem; }
+  .specialty-item {
+    display: flex; gap: 1rem; margin-bottom: 1rem; align-items: flex-start;
+  }
+  .specialty-dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--grad-pink);
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+  .specialty-item span { font-size: 0.92rem; color: var(--text-mid); }
+
+  /* Team Section */
+  .team-section { padding: 5rem 0; background: var(--soft-gray); }
+  .team-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border: 1px solid rgba(244,114,182,0.12);
+    transition: all 0.35s;
+    box-shadow: 0 4px 20px rgba(107,60,46,0.07);
+  }
+  .team-card:hover { transform: translateY(-8px); box-shadow: 0 20px 50px rgba(244,114,182,0.18); border-color: rgba(244,114,182,0.3); }
+  .team-avatar-wrap {
+    position: relative;
+    display: inline-block;
+    margin-bottom: 1.2rem;
+  }
+  .team-avatar {
+    width: 110px; height: 110px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 4px solid white;
+    box-shadow: 0 8px 24px rgba(244,114,182,0.25);
+    transition: transform 0.3s;
+  }
+  .team-card:hover .team-avatar { transform: scale(1.06); }
+  .team-badge {
+    position: absolute;
+    bottom: 4px; right: 0;
+    background: var(--grad-pink);
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    border: 2px solid white;
+  }
+  .team-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; margin-bottom: 0.2rem; }
+  .team-role {
+    font-size: 0.82rem;
+    font-weight: 600;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    background: var(--grad-pink);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* Vision Section */
+  .vision-section { padding: 5rem 0; background: linear-gradient(135deg, #fce7f3, #fff8f1); position: relative; overflow: hidden; }
+  .vision-card {
+    background: rgba(255,255,255,0.8);
+    backdrop-filter: blur(20px);
+    border-radius: var(--radius-xl);
+    padding: 3rem;
+    border: 1px solid rgba(244,114,182,0.2);
+    box-shadow: 0 20px 60px rgba(244,114,182,0.12);
+    text-align: center;
+  }
+  .vision-card h2 { font-size: clamp(1.8rem,3.5vw,2.5rem); }
+  .vision-card p { color: var(--text-mid); line-height: 1.85; max-width: 600px; margin: 1rem auto 2rem; }
+</style>
+
+<!-- Hero -->
+<section class="about-hero">
+  <div class="about-hero-bg"></div>
+  <div class="about-hero-overlay"></div>
+  <div class="about-hero-content" data-aos="zoom-in">
+    <div style="display:inline-block;background:rgba(244,114,182,0.2);color:rgba(255,255,255,0.9);font-size:0.8rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;padding:0.35rem 1rem;border-radius:50px;margin-bottom:1rem;border:1px solid rgba(244,114,182,0.4);">Our Story</div>
+    <h1>About DaSi IceCream</h1>
+    <p class="mt-2">Sweet moments, one scoop at a time</p>
+    <div class="scroll-down mt-4" style="color:rgba(255,255,255,0.6);font-size:1.5rem;">
+      <i class="bi bi-chevron-double-down"></i>
+    </div>
+  </div>
+</section>
+
+<!-- Story Section -->
+<section class="story-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-md-5" data-aos="fade-right">
+        <img src="https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=700&q=80"
+             class="story-img" alt="Our Story"
+             onerror="this.src='https://picsum.photos/700/440?random=5'" />
+      </div>
+      <div class="col-md-7 story-text" data-aos="fade-left">
+        <div class="section-badge">Who We Are</div>
+        <h2 class="mt-2">Born from a <span style="background:var(--grad-pink);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Passion</span> for Sweetness</h2>
+        <p class="mt-3">
+          At <strong>DaSi IceCream</strong>, we believe every moment deserves a touch of sweetness. Founded with a dream to bring premium, handcrafted desserts to Faisalabad, we've grown into a beloved local brand trusted by thousands.
+        </p>
+        <p>
+          Our mission is simple: to craft desserts that make people smile. Using fresh, high-quality ingredients and time-honored recipes, every scoop and shake we create is a little piece of happiness.
+        </p>
+
+        <h4 class="mt-4 mb-3" style="font-size:1.1rem;font-weight:700;">🍨 Our Specialties</h4>
+        <div class="specialty-item"><div class="specialty-dot"></div><span>Handcrafted ice creams in 30+ seasonal flavors</span></div>
+        <div class="specialty-item"><div class="specialty-dot"></div><span>Signature thick shakes blended with love</span></div>
+        <div class="specialty-item"><div class="specialty-dot"></div><span>Premium family party packs for celebrations</span></div>
+        <div class="specialty-item"><div class="specialty-dot"></div><span>100% natural flavors, no artificial preservatives</span></div>
+
+        <a href="/services" class="btn-dasi-primary mt-4 d-inline-block">
+          <i class="bi bi-grid me-2"></i>See Our Menu
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Wave -->
+<div class="wave-divider" style="background:white;">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:60px;">
+    <path d="M0,30 C480,70 960,-10 1440,40 L1440,0 L0,0 Z" fill="#f9f5f2"/>
+  </svg>
+</div>
+
+<!-- Team Section -->
+<section class="team-section">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">Meet the Team</div>
+      <h2 class="section-title mt-2">The People Behind the <span>Sweetness</span></h2>
+    </div>
+    <div class="row g-4 justify-content-center">
+      <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="0">
+        <div class="team-card">
+          <div class="team-avatar-wrap">
+            <img src="/static/p.jpg" class="team-avatar" alt="Mudassir" />
+            <div class="team-badge">💻</div>
+          </div>
+          <div class="team-name">Mudassir Mushtaq</div>
+          <div class="team-role">Lead Developer</div>
+          <p style="font-size:0.82rem;color:var(--text-mid);margin-top:0.7rem;line-height:1.6;">Building the digital experience that connects our flavors to your heart.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="100">
+        <div class="team-card">
+          <div class="team-avatar-wrap">
+            <img src="https://randomuser.me/api/portraits/women/44.jpg" class="team-avatar" alt="Sara" />
+            <div class="team-badge">📋</div>
+          </div>
+          <div class="team-name">Sara Ahmed</div>
+          <div class="team-role">Brand Manager</div>
+          <p style="font-size:0.82rem;color:var(--text-mid);margin-top:0.7rem;line-height:1.6;">Ensuring every brand touchpoint radiates warmth and quality.</p>
+        </div>
+      </div>
+      <div class="col-md-3 col-sm-6" data-aos="fade-up" data-aos-delay="200">
+        <div class="team-card">
+          <div class="team-avatar-wrap">
+            <img src="https://randomuser.me/api/portraits/men/76.jpg" class="team-avatar" alt="Usman" />
+            <div class="team-badge">👨‍🍳</div>
+          </div>
+          <div class="team-name">Usman Raza</div>
+          <div class="team-role">Head Chef</div>
+          <p style="font-size:0.82rem;color:var(--text-mid);margin-top:0.7rem;line-height:1.6;">The creative mastermind behind all our irresistible flavor recipes.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Vision -->
+<section class="vision-section">
+  <div class="container" data-aos="zoom-in">
+    <div class="vision-card">
+      <div class="section-badge">🌟 Our Vision</div>
+      <h2 class="mt-2">Spreading <span style="background:var(--grad-pink);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Joy</span> One Scoop at a Time</h2>
+      <p>
+        Our vision is to become Faisalabad's most beloved dessert destination — a place where families gather, celebrations happen, and sweet memories are made. We dream of expanding across Pakistan while staying true to our roots: quality, love, and happiness in every bite.
+      </p>
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="/services" class="btn-dasi-primary"><i class="bi bi-bag-heart me-2"></i>Order Now</a>
+        <a href="/contact" class="btn-dasi-outline">Get in Touch</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

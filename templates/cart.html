@@ -1,0 +1,313 @@
+{% extends 'base.html' %}
+{% block title %}Your Cart — {% endblock %}
+
+{% block body %}
+<style>
+  .cart-section { padding: 4rem 0 5rem; background: var(--soft-gray); min-height: 75vh; }
+
+  /* Cart Item Card */
+  .cart-item-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.3rem 1.5rem;
+    border: 1px solid rgba(244,114,182,0.12);
+    box-shadow: 0 4px 20px rgba(107,60,46,0.07);
+    transition: all 0.3s;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+  .cart-item-card:hover {
+    box-shadow: 0 12px 35px rgba(244,114,182,0.15);
+    border-color: rgba(244,114,182,0.25);
+  }
+  .cart-item-img {
+    width: 90px; height: 90px;
+    border-radius: 14px;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid var(--pink-light);
+  }
+  .cart-item-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+  }
+  .cart-item-unit-price { font-size: 0.84rem; color: var(--text-mid); }
+  .cart-item-subtotal {
+    font-size: 1rem;
+    font-weight: 700;
+    background: var(--grad-pink);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .cart-info { flex: 1; }
+
+  /* Qty Controls */
+  .qty-wrap { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.7rem; }
+  .qty-btn {
+    width: 34px; height: 34px;
+    border-radius: 50%;
+    border: 2px solid rgba(244,114,182,0.3);
+    background: white;
+    color: var(--pink-deep);
+    font-size: 1rem;
+    font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    text-decoration: none;
+    transition: all 0.25s;
+    line-height: 1;
+  }
+  .qty-btn:hover { background: var(--pink-deep); color: white; border-color: var(--pink-deep); transform: scale(1.1); }
+  .qty-btn.minus:hover { background: #ef4444; border-color: #ef4444; color: white; }
+  .qty-display {
+    min-width: 40px;
+    text-align: center;
+    font-weight: 700;
+    font-size: 1rem;
+    background: var(--pink-light);
+    border-radius: 8px;
+    padding: 0.2rem 0.6rem;
+    color: var(--text-dark);
+  }
+  .btn-remove {
+    background: none;
+    border: none;
+    color: #ef4444;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0;
+    text-decoration: none;
+    transition: all 0.3s;
+    display: flex; align-items: center; gap: 0.3rem;
+  }
+  .btn-remove:hover { color: #dc2626; transform: scale(1.05); }
+
+  /* Cart actions col (mobile) */
+  .cart-actions-col { display: flex; flex-direction: column; align-items: flex-end; gap: 0.5rem; flex-shrink: 0; }
+
+  /* Order Summary */
+  .order-summary {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.8rem;
+    border: 1px solid rgba(244,114,182,0.15);
+    box-shadow: 0 8px 40px rgba(107,60,46,0.08);
+    position: sticky;
+    top: 100px;
+  }
+  .summary-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid rgba(244,114,182,0.15);
+    margin-bottom: 1.2rem;
+  }
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-mid);
+    margin-bottom: 0.7rem;
+  }
+  .summary-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 1rem;
+    border-top: 2px solid rgba(244,114,182,0.2);
+    margin-top: 0.5rem;
+  }
+  .summary-total-label { font-weight: 700; font-size: 1.05rem; color: var(--text-dark); }
+  .summary-total-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    background: var(--grad-pink);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .free-delivery-badge {
+    background: #d1fae5;
+    color: #065f46;
+    border-radius: 8px;
+    padding: 0.5rem 0.8rem;
+    font-size: 0.8rem;
+    font-weight: 600;
+    margin: 1rem 0;
+    display: flex; align-items: center; gap: 0.4rem;
+  }
+  .checkout-btn {
+    background: var(--grad-pink);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 0.85rem;
+    font-weight: 700;
+    font-size: 1rem;
+    width: 100%;
+    transition: all 0.35s;
+    box-shadow: 0 6px 24px rgba(236,72,153,0.35);
+    text-decoration: none;
+    display: block;
+    text-align: center;
+    letter-spacing: 0.3px;
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+  .checkout-btn:hover { transform: translateY(-3px); box-shadow: 0 12px 32px rgba(236,72,153,0.5); color: white; }
+
+  /* Empty Cart */
+  .empty-cart {
+    background: white;
+    border-radius: var(--radius-xl);
+    padding: 5rem 2rem;
+    text-align: center;
+    border: 1px dashed rgba(244,114,182,0.3);
+    box-shadow: 0 8px 40px rgba(107,60,46,0.06);
+  }
+  .empty-cart-emoji { font-size: 5.5rem; animation: floatY 4s ease-in-out infinite; display: block; }
+  .empty-cart h3 { font-family: 'Playfair Display', serif; font-size: 1.8rem; margin-top: 1rem; }
+  .empty-cart p { color: var(--text-mid); margin-bottom: 1.8rem; }
+
+  /* Page header */
+  .cart-page-header {
+    background: linear-gradient(135deg, #fce7f3, #fff8f1);
+    padding: 2.5rem 0;
+    border-bottom: 1px solid rgba(244,114,182,0.1);
+  }
+
+  @media (max-width: 600px) {
+    .cart-item-card { flex-wrap: wrap; }
+    .cart-actions-col { align-items: flex-start; }
+  }
+</style>
+
+<!-- Header -->
+<div class="cart-page-header">
+  <div class="container" data-aos="fade-up">
+    <h1 class="mb-1" style="font-size:clamp(1.6rem,3.5vw,2.5rem);">
+      🛒 Your <span style="background:var(--grad-pink);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;">Cart</span>
+    </h1>
+    <p style="color:var(--text-mid);margin:0;">Review your selections before checkout</p>
+  </div>
+</div>
+
+<section class="cart-section">
+  <div class="container">
+
+    {% if cart_items %}
+      <div class="row g-4">
+
+        <!-- Cart Items Column -->
+        <div class="col-lg-8">
+          <div class="d-flex flex-column gap-3">
+            {% for item in cart_items %}
+            <div class="cart-item-card" data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
+
+              <!-- Product Image -->
+              <img src="{{ item.product.image.url }}" class="cart-item-img" alt="{{ item.product.name }}" />
+
+              <!-- Product Info -->
+              <div class="cart-info">
+                <div class="cart-item-name">{{ item.product.name }}</div>
+                <div class="cart-item-unit-price">Rs {{ item.product.price }} each</div>
+
+                <!-- Qty Controls -->
+                <div class="qty-wrap">
+                  <a href="/decrease/{{ item.product.id }}" class="qty-btn minus" title="Decrease">
+                    <i class="bi bi-dash"></i>
+                  </a>
+                  <span class="qty-display">{{ item.quantity }}</span>
+                  <a href="/add-to-cart/{{ item.product.id }}" class="qty-btn plus" title="Increase">
+                    <i class="bi bi-plus"></i>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Right side: subtotal + remove -->
+              <div class="cart-actions-col">
+                <div class="cart-item-subtotal">Rs {{ item.subtotal }}</div>
+                <a href="/remove-from-cart/{{ item.product.id }}" class="btn-remove">
+                  <i class="bi bi-trash3"></i> Remove
+                </a>
+              </div>
+
+            </div>
+            {% endfor %}
+          </div>
+
+          <!-- Continue Shopping -->
+          <div class="mt-4">
+            <a href="/services" class="btn-dasi-outline" style="font-size:0.9rem;padding:0.55rem 1.4rem;">
+              <i class="bi bi-arrow-left me-2"></i>Continue Shopping
+            </a>
+          </div>
+        </div>
+
+        <!-- Order Summary Column -->
+        <div class="col-lg-4">
+          <div class="order-summary" data-aos="fade-left">
+            <div class="summary-title">Order Summary</div>
+
+            <div class="summary-row">
+              <span>Subtotal</span>
+              <span>Rs {{ total }}</span>
+            </div>
+            <div class="summary-row">
+              <span>Delivery</span>
+              <span style="color:#22c55e;font-weight:600;">
+                {% if total >= 500 %}Free!{% else %}Rs 50{% endif %}
+              </span>
+            </div>
+
+            {% if total >= 500 %}
+            <div class="free-delivery-badge">
+              <i class="bi bi-truck-front-fill"></i> Free delivery on this order!
+            </div>
+            {% else %}
+            <div style="background:#fef3c7;color:#92400e;border-radius:8px;padding:0.5rem 0.8rem;font-size:0.8rem;font-weight:600;margin:1rem 0;">
+              <i class="bi bi-info-circle me-1"></i>Add Rs {{ 500|add:"-"|add:total }} more for free delivery
+            </div>
+            {% endif %}
+
+            <div class="summary-total">
+              <span class="summary-total-label">Total</span>
+              <span class="summary-total-value">Rs {% if total >= 500 %}{{ total }}{% else %}{{ total|add:50 }}{% endif %}</span>
+            </div>
+
+            <a href="/checkout" class="checkout-btn mt-3">
+              <i class="bi bi-credit-card me-2"></i>Proceed to Checkout
+            </a>
+
+            <!-- Trust -->
+            <div class="d-flex justify-content-center gap-3 mt-3" style="font-size:0.75rem;color:var(--text-mid);">
+              <span><i class="bi bi-shield-lock text-success me-1"></i>Secure</span>
+              <span><i class="bi bi-award text-success me-1"></i>Guaranteed</span>
+              <span><i class="bi bi-headset text-success me-1"></i>Support</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    {% else %}
+      <!-- Empty Cart -->
+      <div class="empty-cart" data-aos="zoom-in">
+        <span class="empty-cart-emoji">🛍️</span>
+        <h3>Your cart is empty</h3>
+        <p>Looks like you haven't added any delicious treats yet. Let's fix that!</p>
+        <a href="/services" class="btn-dasi-primary">
+          <i class="bi bi-grid-3x3-gap me-2"></i>Browse Our Menu
+        </a>
+      </div>
+    {% endif %}
+
+  </div>
+</section>
+{% endblock %}

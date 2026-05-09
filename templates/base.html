@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{% block title %}{% endblock %}DaSi IceCream</title>
+
+    <!-- Bootstrap 5 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <!-- AOS Animation -->
+    <link href="https://unpkg.com/aos@2.3.4/dist/aos.css" rel="stylesheet" />
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+    <style>
+      /* ===== CSS VARIABLES ===== */
+      :root {
+        --pink:       #f472b6;
+        --pink-deep:  #ec4899;
+        --pink-light: #fce7f3;
+        --cream:      #fff8f1;
+        --peach:      #ffedd5;
+        --choco:      #6b3c2e;
+        --choco-light:#c8815c;
+        --gold:       #d97706;
+        --white:      #ffffff;
+        --soft-gray:  #f9f5f2;
+        --text-dark:  #2d1b14;
+        --text-mid:   #6b4c3b;
+        --grad-main:  linear-gradient(135deg, #fce7f3 0%, #fff8f1 50%, #ffedd5 100%);
+        --grad-pink:  linear-gradient(135deg, #f472b6, #ec4899);
+        --grad-choco: linear-gradient(135deg, #6b3c2e, #c8815c);
+        --shadow-soft: 0 8px 40px rgba(244,114,182,0.12);
+        --shadow-card: 0 4px 24px rgba(107,60,46,0.10);
+        --radius-lg:  20px;
+        --radius-xl:  32px;
+      }
+
+      /* ===== BASE ===== */
+      * { box-sizing: border-box; }
+      html { scroll-behavior: smooth; }
+      body {
+        font-family: 'DM Sans', sans-serif;
+        background: var(--cream);
+        color: var(--text-dark);
+        overflow-x: hidden;
+      }
+      h1,h2,h3,h4,h5,h6 {
+        font-family: 'Playfair Display', serif;
+        color: var(--text-dark);
+      }
+
+      /* ===== SCROLLBAR ===== */
+      ::-webkit-scrollbar { width: 6px; }
+      ::-webkit-scrollbar-track { background: var(--cream); }
+      ::-webkit-scrollbar-thumb { background: var(--pink); border-radius: 10px; }
+
+      /* ===== NAVBAR ===== */
+      .dasi-nav {
+        background: rgba(255,255,255,0.92);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border-bottom: 1px solid rgba(244,114,182,0.15);
+        position: sticky;
+        top: 0;
+        z-index: 1000;
+        transition: all 0.3s ease;
+        padding: 0.6rem 0;
+      }
+      .dasi-nav.scrolled {
+        box-shadow: 0 4px 30px rgba(244,114,182,0.15);
+      }
+      .navbar-brand-logo {
+        font-family: 'Playfair Display', serif;
+        font-weight: 900;
+        font-size: 1.6rem;
+        background: var(--grad-pink);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        text-decoration: none;
+        letter-spacing: -0.5px;
+        transition: transform 0.3s;
+      }
+      .navbar-brand-logo:hover { transform: scale(1.04); }
+      .brand-ice { font-size: 1.3rem; }
+
+      .nav-link-custom {
+        color: var(--text-mid) !important;
+        font-weight: 500;
+        font-size: 0.95rem;
+        padding: 0.5rem 1rem !important;
+        border-radius: 50px;
+        transition: all 0.3s ease;
+        position: relative;
+        letter-spacing: 0.2px;
+      }
+      .nav-link-custom::after {
+        content: '';
+        position: absolute;
+        bottom: 2px;
+        left: 50%;
+        width: 0;
+        height: 2px;
+        background: var(--pink-deep);
+        border-radius: 2px;
+        transition: all 0.3s ease;
+        transform: translateX(-50%);
+      }
+      .nav-link-custom:hover::after, .nav-link-custom.active::after { width: 60%; }
+      .nav-link-custom:hover { color: var(--pink-deep) !important; background: var(--pink-light); }
+
+      /* Cart Badge */
+      .nav-cart-btn {
+        background: var(--grad-pink);
+        color: white !important;
+        border-radius: 50px;
+        padding: 0.4rem 1.1rem !important;
+        font-weight: 600;
+        transition: all 0.3s;
+        box-shadow: 0 4px 15px rgba(236,72,153,0.3);
+      }
+      .nav-cart-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(236,72,153,0.4);
+        color: white !important;
+      }
+
+      /* Search bar */
+      .nav-search-form { position: relative; }
+      .nav-search-input {
+        border: 2px solid rgba(244,114,182,0.25);
+        border-radius: 50px;
+        padding: 0.4rem 1rem 0.4rem 2.5rem;
+        font-size: 0.88rem;
+        background: var(--pink-light);
+        color: var(--text-dark);
+        transition: all 0.3s;
+        width: 200px;
+      }
+      .nav-search-input::placeholder { color: var(--text-mid); opacity: 0.7; }
+      .nav-search-input:focus {
+        outline: none;
+        border-color: var(--pink-deep);
+        box-shadow: 0 0 0 4px rgba(244,114,182,0.15);
+        width: 240px;
+        background: white;
+      }
+      .nav-search-icon {
+        position: absolute;
+        left: 0.75rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--pink-deep);
+        font-size: 0.9rem;
+        pointer-events: none;
+      }
+      .nav-search-btn {
+        background: var(--grad-pink);
+        border: none;
+        color: white;
+        border-radius: 50px;
+        padding: 0.4rem 1rem;
+        font-size: 0.85rem;
+        transition: all 0.3s;
+      }
+      .nav-search-btn:hover { transform: scale(1.05); box-shadow: 0 4px 12px rgba(236,72,153,0.35); }
+
+      /* ===== MESSAGES ===== */
+      .alert {
+        border-radius: 12px;
+        border: none;
+        font-weight: 500;
+        margin: 0.5rem 1rem;
+      }
+      .alert-success { background: #d1fae5; color: #065f46; }
+
+      /* ===== BUTTONS ===== */
+      .btn-dasi-primary {
+        background: var(--grad-pink);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 0.65rem 1.8rem;
+        font-weight: 600;
+        font-size: 0.95rem;
+        transition: all 0.35s cubic-bezier(.4,0,.2,1);
+        box-shadow: 0 4px 20px rgba(236,72,153,0.3);
+        letter-spacing: 0.3px;
+        position: relative;
+        overflow: hidden;
+      }
+      .btn-dasi-primary::before {
+        content: '';
+        position: absolute;
+        top: 0; left: -100%; width: 100%; height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.25), transparent);
+        transition: left 0.5s;
+      }
+      .btn-dasi-primary:hover::before { left: 100%; }
+      .btn-dasi-primary:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 30px rgba(236,72,153,0.45);
+        color: white;
+      }
+
+      .btn-dasi-outline {
+        background: transparent;
+        color: var(--pink-deep);
+        border: 2px solid var(--pink-deep);
+        border-radius: 50px;
+        padding: 0.6rem 1.7rem;
+        font-weight: 600;
+        transition: all 0.3s;
+      }
+      .btn-dasi-outline:hover {
+        background: var(--grad-pink);
+        color: white;
+        border-color: transparent;
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(236,72,153,0.3);
+      }
+
+      .btn-dasi-choco {
+        background: var(--grad-choco);
+        color: white;
+        border: none;
+        border-radius: 50px;
+        padding: 0.6rem 1.6rem;
+        font-weight: 600;
+        transition: all 0.3s;
+        box-shadow: 0 4px 16px rgba(107,60,46,0.25);
+      }
+      .btn-dasi-choco:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 25px rgba(107,60,46,0.35);
+        color: white;
+      }
+
+      /* ===== GLASS CARDS ===== */
+      .glass-card {
+        background: rgba(255,255,255,0.7);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(244,114,182,0.2);
+        border-radius: var(--radius-lg);
+        transition: all 0.4s cubic-bezier(.4,0,.2,1);
+        box-shadow: var(--shadow-card);
+      }
+      .glass-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 20px 50px rgba(244,114,182,0.2);
+        border-color: rgba(244,114,182,0.4);
+      }
+
+      /* ===== WAVE DIVIDER ===== */
+      .wave-divider {
+        overflow: hidden;
+        line-height: 0;
+      }
+      .wave-divider svg { display: block; }
+
+      /* ===== FLOATING ANIMATIONS ===== */
+      @keyframes floatY {
+        0%,100% { transform: translateY(0px) rotate(0deg); }
+        33%      { transform: translateY(-18px) rotate(4deg); }
+        66%      { transform: translateY(-8px) rotate(-3deg); }
+      }
+      @keyframes floatX {
+        0%,100% { transform: translateX(0px) translateY(0); }
+        50%      { transform: translateX(12px) translateY(-10px); }
+      }
+      @keyframes spin-slow {
+        from { transform: rotate(0deg); }
+        to   { transform: rotate(360deg); }
+      }
+      @keyframes pulse-glow {
+        0%,100% { box-shadow: 0 0 20px rgba(244,114,182,0.3); }
+        50%      { box-shadow: 0 0 40px rgba(244,114,182,0.6); }
+      }
+      @keyframes shimmer {
+        0%   { background-position: -200% 0; }
+        100% { background-position: 200% 0; }
+      }
+      @keyframes bounceIn {
+        0%   { transform: scale(0.8); opacity:0; }
+        60%  { transform: scale(1.05); opacity:1; }
+        100% { transform: scale(1); }
+      }
+      @keyframes fadeSlideUp {
+        from { opacity:0; transform:translateY(30px); }
+        to   { opacity:1; transform:translateY(0); }
+      }
+      @keyframes twinkle {
+        0%,100% { opacity:0.3; transform: scale(0.8); }
+        50%      { opacity:1;   transform: scale(1.2); }
+      }
+
+      .float-anim { animation: floatY 4s ease-in-out infinite; }
+      .float-anim-slow { animation: floatY 6s ease-in-out infinite; }
+      .float-anim-2 { animation: floatX 5s ease-in-out infinite; }
+
+      /* ===== DECORATIVE SHAPES ===== */
+      .deco-blob {
+        position: absolute;
+        border-radius: 50%;
+        filter: blur(60px);
+        opacity: 0.35;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      /* ===== SECTION TITLES ===== */
+      .section-badge {
+        display: inline-block;
+        background: var(--pink-light);
+        color: var(--pink-deep);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 1.5px;
+        text-transform: uppercase;
+        padding: 0.35rem 1rem;
+        border-radius: 50px;
+        margin-bottom: 0.75rem;
+      }
+      .section-title {
+        font-size: clamp(2rem, 4vw, 2.8rem);
+        font-weight: 700;
+        line-height: 1.2;
+      }
+      .section-title span {
+        background: var(--grad-pink);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+
+      /* ===== PRODUCT CARD ===== */
+      .product-card {
+        background: white;
+        border-radius: var(--radius-lg);
+        overflow: hidden;
+        border: 1px solid rgba(244,114,182,0.12);
+        transition: all 0.4s cubic-bezier(.4,0,.2,1);
+        box-shadow: var(--shadow-card);
+        position: relative;
+      }
+      .product-card:hover {
+        transform: translateY(-10px) scale(1.02);
+        box-shadow: 0 25px 60px rgba(244,114,182,0.22);
+        border-color: rgba(244,114,182,0.35);
+      }
+      .product-card .img-wrap {
+        overflow: hidden;
+        position: relative;
+        height: 230px;
+      }
+      .product-card .img-wrap::after {
+        content: '';
+        position: absolute;
+        bottom: 0; left: 0; right: 0;
+        height: 60px;
+        background: linear-gradient(to top, rgba(255,255,255,0.6), transparent);
+      }
+      .product-card .img-wrap img {
+        width: 100%; height: 100%;
+        object-fit: cover;
+        transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+      }
+      .product-card:hover .img-wrap img { transform: scale(1.12); }
+
+      .product-card .card-tag {
+        position: absolute;
+        top: 14px; left: 14px;
+        background: var(--grad-pink);
+        color: white;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        text-transform: uppercase;
+        padding: 0.25rem 0.7rem;
+        border-radius: 50px;
+        z-index: 2;
+      }
+
+      /* ===== FOOTER ===== */
+      .dasi-footer {
+        background: linear-gradient(135deg, #2d1b14 0%, #4a2718 100%);
+        color: rgba(255,255,255,0.85);
+        padding: 3.5rem 0 1.5rem;
+        position: relative;
+        overflow: hidden;
+      }
+      .dasi-footer::before {
+        content: '';
+        position: absolute;
+        top: -40px; left: -60px;
+        width: 300px; height: 300px;
+        background: radial-gradient(circle, rgba(244,114,182,0.15), transparent 70%);
+        pointer-events: none;
+      }
+      .footer-brand {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.6rem;
+        font-weight: 900;
+        background: var(--grad-pink);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+      }
+      .footer-link {
+        color: rgba(255,255,255,0.7);
+        text-decoration: none;
+        font-size: 0.92rem;
+        transition: all 0.3s;
+        display: inline-block;
+        padding: 0.2rem 0;
+      }
+      .footer-link:hover {
+        color: var(--pink);
+        transform: translateX(4px);
+      }
+      .footer-heading {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.05rem;
+        color: white;
+        margin-bottom: 1.2rem;
+        font-weight: 700;
+      }
+      .social-icon {
+        width: 40px; height: 40px;
+        border-radius: 50%;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255,255,255,0.08);
+        color: rgba(255,255,255,0.8);
+        font-size: 1rem;
+        text-decoration: none;
+        transition: all 0.35s;
+        border: 1px solid rgba(255,255,255,0.1);
+      }
+      .social-icon:hover {
+        transform: translateY(-4px) scale(1.1);
+        background: var(--grad-pink);
+        color: white;
+        border-color: transparent;
+        box-shadow: 0 6px 20px rgba(244,114,182,0.4);
+      }
+      .footer-divider {
+        border-color: rgba(255,255,255,0.1);
+        margin: 2rem 0 1.2rem;
+      }
+      .footer-copy { font-size: 0.83rem; color: rgba(255,255,255,0.45); }
+
+      /* ===== NAVBAR TOGGLER ===== */
+      .navbar-toggler {
+        border: none;
+        padding: 0.4rem 0.6rem;
+        background: var(--pink-light);
+        border-radius: 10px;
+      }
+      .navbar-toggler:focus { box-shadow: none; }
+      .navbar-toggler-icon {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='%23ec4899' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+      }
+
+      /* ===== PAGE TRANSITION ===== */
+      .page-enter {
+        animation: fadeSlideUp 0.5s ease forwards;
+      }
+
+      /* ===== RESPONSIVE ===== */
+      @media (max-width: 768px) {
+        .nav-search-input { width: 160px; }
+        .nav-search-input:focus { width: 180px; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- ===== NAVBAR ===== -->
+    <nav class="dasi-nav navbar navbar-expand-lg" id="mainNav">
+      <div class="container">
+        <!-- Brand -->
+        <a class="navbar-brand-logo d-flex align-items-center gap-2" href="/">
+          <span class="brand-ice">🍦</span> DaSi IceCream
+        </a>
+
+        <!-- Toggler -->
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu"
+                aria-controls="navMenu" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="navMenu">
+          <ul class="navbar-nav mx-auto mb-2 mb-lg-0 gap-1">
+            <li class="nav-item">
+              <a class="nav-link nav-link-custom" href="/">Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link nav-link-custom" href="/about">About</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link nav-link-custom" href="/services">Menu</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link nav-link-custom" href="/contact">Contact</a>
+            </li>
+          </ul>
+
+          <!-- Right side: Search + Cart -->
+          <div class="d-flex align-items-center gap-3 mt-3 mt-lg-0">
+            <form class="nav-search-form d-flex align-items-center gap-2" method="GET" action="/search">
+              <div class="position-relative">
+                <i class="bi bi-search nav-search-icon"></i>
+                <input class="nav-search-input" type="search" name="query" placeholder="Search flavors..." />
+              </div>
+              <button class="nav-search-btn" type="submit">Go</button>
+            </form>
+            <a href="/cart" class="nav-link nav-cart-btn d-flex align-items-center gap-1">
+              <i class="bi bi-bag-heart-fill"></i> Cart
+            </a>
+          </div>
+        </div>
+      </div>
+    </nav>
+
+    <!-- ===== FLASH MESSAGES ===== -->
+    {% if messages %}
+      <div class="container mt-2">
+        {% for message in messages %}
+          <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+            {{ message }}
+            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+          </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+    <!-- ===== MAIN CONTENT ===== -->
+    <main class="page-enter">
+      {% block body %}{% endblock %}
+    </main>
+
+    <!-- ===== FOOTER ===== -->
+    <footer class="dasi-footer">
+      <!-- Decorative blobs -->
+      <div class="deco-blob" style="width:250px;height:250px;background:rgba(244,114,182,0.15);top:-80px;right:10%;"></div>
+      <div class="deco-blob" style="width:180px;height:180px;background:rgba(200,129,92,0.12);bottom:0;left:5%;"></div>
+
+      <div class="container position-relative">
+        <div class="row g-4">
+
+          <!-- Brand Column -->
+          <div class="col-md-4 col-lg-4">
+            <div class="footer-brand mb-2">🍦 DaSi IceCream</div>
+            <p style="color:rgba(255,255,255,0.55);font-size:0.9rem;line-height:1.7;">
+              Serving happiness with every scoop. Premium ice creams & shakes crafted with love and the finest ingredients.
+            </p>
+            <div class="d-flex gap-2 mt-3">
+              <a href="#" class="social-icon"><i class="bi bi-facebook"></i></a>
+              <a href="#" class="social-icon"><i class="bi bi-instagram"></i></a>
+              <a href="#" class="social-icon"><i class="bi bi-tiktok"></i></a>
+              <a href="#" class="social-icon"><i class="bi bi-whatsapp"></i></a>
+            </div>
+          </div>
+
+          <!-- Quick Links -->
+          <div class="col-md-2 col-6">
+            <div class="footer-heading">Explore</div>
+            <ul class="list-unstyled mb-0">
+              <li><a href="/" class="footer-link">Home</a></li>
+              <li><a href="/services" class="footer-link">Menu</a></li>
+              <li><a href="/about" class="footer-link">About Us</a></li>
+              <li><a href="/contact" class="footer-link">Contact</a></li>
+            </ul>
+          </div>
+
+          <!-- Categories -->
+          <div class="col-md-2 col-6">
+            <div class="footer-heading">Categories</div>
+            <ul class="list-unstyled mb-0">
+              <li><a href="/services/icecream" class="footer-link">🍦 Ice Cream</a></li>
+              <li><a href="/services/shake" class="footer-link">🥤 Shakes</a></li>
+              <li><a href="/services/family" class="footer-link">👨‍👩‍👧 Family Pack</a></li>
+              <li><a href="/cart" class="footer-link">🛒 My Cart</a></li>
+            </ul>
+          </div>
+
+          <!-- Contact Info -->
+          <div class="col-md-4">
+            <div class="footer-heading">Get in Touch</div>
+            <div class="d-flex flex-column gap-2" style="font-size:0.88rem;color:rgba(255,255,255,0.6);">
+              <div><i class="bi bi-geo-alt-fill me-2" style="color:var(--pink);"></i>Faisalabad, Punjab, Pakistan</div>
+              <div><i class="bi bi-telephone-fill me-2" style="color:var(--pink);"></i>+92 300 1234567</div>
+              <div><i class="bi bi-envelope-fill me-2" style="color:var(--pink);"></i>hello@dasiicecream.com</div>
+              <div><i class="bi bi-clock-fill me-2" style="color:var(--pink);"></i>Mon–Sun: 11am – 11pm</div>
+            </div>
+          </div>
+
+        </div>
+
+        <hr class="footer-divider" />
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-2">
+          <p class="footer-copy mb-0">© 2026 DaSi IceCream · All Rights Reserved</p>
+          <p class="footer-copy mb-0">Made with <span style="color:var(--pink);">♥</span> in Faisalabad</p>
+        </div>
+      </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- AOS -->
+    <script src="https://unpkg.com/aos@2.3.4/dist/aos.js"></script>
+    <script>
+      AOS.init({ duration: 700, easing: 'ease-out-cubic', once: true, offset: 60 });
+
+      // Navbar scroll effect
+      window.addEventListener('scroll', () => {
+        const nav = document.getElementById('mainNav');
+        nav.classList.toggle('scrolled', window.scrollY > 30);
+      });
+    </script>
+  </body>
+</html>

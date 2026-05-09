@@ -1,0 +1,620 @@
+{% extends 'base.html' %}
+{% block title %}Home — {% endblock %}
+
+{% block body %}
+<style>
+  /* ===== HERO SECTION ===== */
+  .hero-section {
+    background: var(--grad-main);
+    position: relative;
+    overflow: hidden;
+    padding: 0;
+  }
+  .hero-carousel .carousel-item img {
+    height: 540px;
+    object-fit: cover;
+    filter: brightness(0.82);
+  }
+  @media(max-width:768px) { .hero-carousel .carousel-item img { height: 300px; } }
+
+  .carousel-caption-custom {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 2.5rem;
+    background: linear-gradient(to top, rgba(45,27,20,0.75) 0%, transparent 100%);
+    text-align: left;
+  }
+  .carousel-caption-custom .caption-badge {
+    display: inline-block;
+    background: var(--pink);
+    color: white;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.3rem 1rem;
+    border-radius: 50px;
+    margin-bottom: 0.7rem;
+    animation: fadeSlideUp 0.6s ease;
+  }
+  .carousel-caption-custom h2 {
+    font-family: 'Playfair Display', serif;
+    color: white;
+    font-size: clamp(1.6rem, 3.5vw, 2.8rem);
+    font-weight: 900;
+    margin-bottom: 0.4rem;
+    text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+  }
+  .carousel-caption-custom p {
+    color: rgba(255,255,255,0.85);
+    font-size: 1rem;
+    margin-bottom: 1.2rem;
+  }
+  .carousel-btn {
+    background: var(--grad-pink);
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 0.55rem 1.5rem;
+    font-weight: 600;
+    font-size: 0.9rem;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    box-shadow: 0 4px 16px rgba(236,72,153,0.4);
+  }
+  .carousel-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(236,72,153,0.5); color: white; }
+
+  /* Custom carousel controls */
+  .carousel-control-prev, .carousel-control-next {
+    width: 50px; height: 50px;
+    top: 50%; transform: translateY(-50%);
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    border: 1px solid rgba(255,255,255,0.3);
+    margin: 0 1rem;
+    opacity: 1;
+  }
+  .carousel-control-prev:hover, .carousel-control-next:hover {
+    background: var(--grad-pink);
+  }
+  .carousel-indicators [data-bs-target] {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.5);
+    border: none;
+  }
+  .carousel-indicators .active { background: var(--pink); width: 24px; border-radius: 4px; }
+
+  /* ===== HERO INTRO ===== */
+  .hero-intro {
+    padding: 5rem 0 3rem;
+    background: var(--grad-main);
+    position: relative;
+    overflow: hidden;
+  }
+  .hero-intro-text h1 {
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    line-height: 1.15;
+  }
+  .hero-intro-text p {
+    font-size: 1.05rem;
+    color: var(--text-mid);
+    max-width: 480px;
+    line-height: 1.8;
+  }
+  .hero-float-img {
+    position: relative;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .hero-float-img img {
+    height: 320px;
+    filter: drop-shadow(0 20px 40px rgba(244,114,182,0.3));
+    animation: floatY 4s ease-in-out infinite;
+    position: relative;
+    z-index: 2;
+  }
+  .hero-glow-ring {
+    position: absolute;
+    width: 300px; height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(244,114,182,0.18), transparent 70%);
+    animation: pulse-glow 3s ease-in-out infinite;
+  }
+
+  /* Floating deco emojis */
+  .float-deco {
+    position: absolute;
+    font-size: 2rem;
+    opacity: 0.6;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  /* ===== STATS STRIP ===== */
+  .stats-strip {
+    background: white;
+    border-radius: var(--radius-xl);
+    box-shadow: 0 8px 40px rgba(244,114,182,0.1);
+    padding: 1.8rem 2rem;
+    margin: -2rem 0 0;
+    position: relative;
+    z-index: 10;
+    border: 1px solid rgba(244,114,182,0.12);
+  }
+  .stat-item { text-align: center; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    background: var(--grad-pink);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-label { font-size: 0.82rem; color: var(--text-mid); font-weight: 500; margin-top: 0.2rem; }
+  .stat-divider { width: 1px; background: rgba(244,114,182,0.2); height: 50px; }
+
+  /* ===== CATEGORY CARDS ===== */
+  .category-section { padding: 5rem 0; background: var(--soft-gray); }
+  .cat-card {
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    position: relative;
+    height: 320px;
+    cursor: pointer;
+    display: block;
+    text-decoration: none;
+    transition: all 0.45s cubic-bezier(.4,0,.2,1);
+    box-shadow: var(--shadow-card);
+  }
+  .cat-card img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform 0.55s cubic-bezier(.4,0,.2,1);
+  }
+  .cat-card:hover img { transform: scale(1.1); }
+  .cat-card:hover { transform: translateY(-8px); box-shadow: 0 25px 60px rgba(0,0,0,0.18); }
+  .cat-card-overlay {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    background: linear-gradient(to top, rgba(45,27,20,0.85) 0%, transparent 100%);
+    padding: 2rem 1.5rem 1.5rem;
+  }
+  .cat-card-icon {
+    position: absolute;
+    top: 16px; right: 16px;
+    width: 44px; height: 44px;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(10px);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.3rem;
+    transition: all 0.3s;
+  }
+  .cat-card:hover .cat-card-icon { background: var(--grad-pink); transform: rotate(10deg) scale(1.1); }
+  .cat-card-title {
+    font-family: 'Playfair Display', serif;
+    color: white;
+    font-size: 1.4rem;
+    font-weight: 700;
+    margin-bottom: 0.2rem;
+  }
+  .cat-card-sub { color: rgba(255,255,255,0.7); font-size: 0.85rem; }
+  .cat-card-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    color: var(--pink);
+    font-size: 0.82rem;
+    font-weight: 600;
+    margin-top: 0.5rem;
+  }
+
+  /* ===== WHY CHOOSE US ===== */
+  .why-section { padding: 5.5rem 0; background: white; position: relative; overflow: hidden; }
+  .why-card {
+    background: var(--grad-main);
+    border-radius: var(--radius-lg);
+    padding: 2rem 1.5rem;
+    text-align: center;
+    border: 1px solid rgba(244,114,182,0.15);
+    transition: all 0.35s;
+    height: 100%;
+  }
+  .why-card:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 16px 40px rgba(244,114,182,0.18);
+    border-color: rgba(244,114,182,0.35);
+  }
+  .why-icon {
+    width: 70px; height: 70px;
+    border-radius: 50%;
+    background: var(--grad-pink);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.8rem;
+    margin: 0 auto 1.2rem;
+    box-shadow: 0 8px 24px rgba(236,72,153,0.3);
+    transition: all 0.3s;
+  }
+  .why-card:hover .why-icon { transform: scale(1.1) rotate(8deg); box-shadow: 0 12px 30px rgba(236,72,153,0.4); }
+  .why-card h5 {
+    font-size: 1.05rem;
+    font-weight: 700;
+    margin-bottom: 0.6rem;
+  }
+  .why-card p { font-size: 0.88rem; color: var(--text-mid); line-height: 1.7; }
+
+  /* ===== REVIEWS ===== */
+  .reviews-section { padding: 5rem 0; background: var(--soft-gray); }
+  .review-card {
+    background: white;
+    border-radius: var(--radius-lg);
+    padding: 1.8rem;
+    border: 1px solid rgba(244,114,182,0.12);
+    transition: all 0.35s;
+    height: 100%;
+    position: relative;
+  }
+  .review-card::before {
+    content: '"';
+    position: absolute;
+    top: -10px; left: 20px;
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    color: var(--pink-light);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .review-card:hover { transform: translateY(-6px); box-shadow: 0 16px 40px rgba(244,114,182,0.15); }
+  .review-stars { color: #f59e0b; font-size: 0.9rem; letter-spacing: 1px; margin-bottom: 0.8rem; }
+  .review-text { font-size: 0.9rem; color: var(--text-mid); line-height: 1.75; font-style: italic; margin-bottom: 1.2rem; }
+  .reviewer-avatar {
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--pink-light);
+  }
+  .reviewer-name { font-weight: 700; font-size: 0.9rem; margin-bottom: 0; }
+  .reviewer-label { font-size: 0.78rem; color: var(--text-mid); }
+
+  /* ===== CTA SECTION ===== */
+  .cta-section {
+    padding: 5rem 0;
+    background: linear-gradient(135deg, #fce7f3 0%, #fff8f1 100%);
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-card {
+    background: linear-gradient(135deg, #6b3c2e, #c8815c);
+    border-radius: var(--radius-xl);
+    padding: 3.5rem;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+  }
+  .cta-card h2 {
+    color: white;
+    font-size: clamp(1.8rem, 3vw, 2.5rem);
+    font-weight: 900;
+    margin-bottom: 1rem;
+  }
+  .cta-card p { color: rgba(255,255,255,0.8); font-size: 1rem; margin-bottom: 1.8rem; }
+  .cta-deco {
+    position: absolute;
+    font-size: 8rem;
+    opacity: 0.08;
+    pointer-events: none;
+  }
+</style>
+
+<!-- ===== HERO CAROUSEL ===== -->
+<div class="hero-section">
+  <div id="heroCarousel" class="carousel slide hero-carousel" data-bs-ride="carousel" data-bs-interval="4000">
+    <div class="carousel-indicators">
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="0" class="active"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="1"></button>
+      <button type="button" data-bs-target="#heroCarousel" data-bs-slide-to="2"></button>
+    </div>
+
+    <div class="carousel-inner">
+      <div class="carousel-item active">
+        <img src="/static/1.png" alt="DaSi IceCream" style="width: 100%;">
+        <div class="carousel-caption-custom">
+          <div class="caption-badge">✨ Premium Quality</div>
+          <h2>Crafted with Love</h2>
+          <p>Every scoop is a moment of pure happiness</p>
+          <a href="/services" class="carousel-btn">Explore Menu <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <img src="/static/2.png" alt="DaSi IceCream" style="width: 100%;">
+        <div class="carousel-caption-custom">
+          <div class="caption-badge">🥤 Signature Shakes</div>
+          <h2>Sip the Sweetness</h2>
+          <p>Refreshing shakes that melt your heart</p>
+          <a href="/services/shake" class="carousel-btn">Try Shakes <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+      <div class="carousel-item">
+        <img src="/static/3.png" alt="DaSi IceCream" style="width: 100%;">
+        <div class="carousel-caption-custom">
+          <div class="caption-badge">👨‍👩‍👧 Family Packs</div>
+          <h2>Share the Joy</h2>
+          <p>Premium family packs for your sweetest moments</p>
+          <a href="/services/family" class="carousel-btn">Family Pack <i class="bi bi-arrow-right ms-1"></i></a>
+        </div>
+      </div>
+    </div>
+
+    <button class="carousel-control-prev" type="button" data-bs-target="#heroCarousel" data-bs-slide="prev">
+      <span class="carousel-control-prev-icon"></span>
+    </button>
+    <button class="carousel-control-next" type="button" data-bs-target="#heroCarousel" data-bs-slide="next">
+      <span class="carousel-control-next-icon"></span>
+    </button>
+  </div>
+</div>
+
+<!-- ===== STATS STRIP ===== -->
+<div class="container" style="position:relative;z-index:10;margin-top:-2rem;">
+  <div class="stats-strip" data-aos="fade-up">
+    <div class="row align-items-center text-center g-3">
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num">50+</div>
+        <div class="stat-label">Unique Flavors</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num">10K+</div>
+        <div class="stat-label">Happy Customers</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num">5★</div>
+        <div class="stat-label">Average Rating</div>
+      </div>
+      <div class="col-6 col-md-3 stat-item">
+        <div class="stat-num">3+</div>
+        <div class="stat-label">Years of Sweetness</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HERO INTRO ===== -->
+<section class="hero-intro">
+  <!-- Floating decorations -->
+  <span class="float-deco" style="top:10%;left:3%;animation:floatY 5s ease-in-out infinite;">🍦</span>
+  <span class="float-deco" style="top:25%;right:5%;animation:floatY 4s ease-in-out infinite 0.5s;font-size:1.5rem;">🌸</span>
+  <span class="float-deco" style="bottom:15%;left:8%;animation:floatX 6s ease-in-out infinite;font-size:1.3rem;">⭐</span>
+  <span class="float-deco" style="bottom:20%;right:4%;animation:floatY 4.5s ease-in-out infinite 1s;">🥤</span>
+
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-md-6 hero-intro-text" data-aos="fade-right">
+        <div class="section-badge mb-3">🍨 Welcome to DaSi</div>
+        <h1>
+          Pure <span>Sweet</span><br>Moments,<br>Every Day
+        </h1>
+        <p class="mt-3 mb-4">
+          Indulge in artisan ice creams and hand-crafted shakes made from the freshest ingredients. Every bite is a little celebration.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="/services" class="btn-dasi-primary">
+            <i class="bi bi-grid-3x3-gap-fill me-2"></i>Browse Menu
+          </a>
+          <a href="/about" class="btn-dasi-outline">Our Story</a>
+        </div>
+      </div>
+
+      <div class="col-md-6 hero-float-img" data-aos="fade-left">
+        <div class="hero-glow-ring"></div>
+        <img src="https://images.unsplash.com/photo-1567206563114-c179900d7196?w=500&q=80" 
+             alt="Delicious Ice Cream"
+             style="height:320px;border-radius:50%;object-fit:cover;border:6px solid white;box-shadow:0 20px 60px rgba(244,114,182,0.3);animation:floatY 4s ease-in-out infinite;"
+             onerror="this.src='https://picsum.photos/500/500?random=ice'" />
+        <!-- Floating mini badges -->
+        <div style="position:absolute;top:15%;right:5%;background:white;border-radius:16px;padding:0.7rem 1rem;box-shadow:0 8px 24px rgba(0,0,0,0.1);animation:floatY 5s ease-in-out infinite 0.5s;font-size:0.82rem;font-weight:700;color:var(--text-dark);">
+          🌟 Premium Quality
+        </div>
+        <div style="position:absolute;bottom:20%;left:0%;background:var(--grad-pink);border-radius:16px;padding:0.7rem 1rem;box-shadow:0 8px 24px rgba(236,72,153,0.3);animation:floatY 4.5s ease-in-out infinite 1s;font-size:0.82rem;font-weight:700;color:white;">
+          🍦 50+ Flavors
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Wave Divider -->
+<div class="wave-divider" style="background:var(--grad-main);">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:60px;">
+    <path d="M0,30 C360,80 1080,-20 1440,30 L1440,60 L0,60 Z" fill="#f9f5f2"/>
+  </svg>
+</div>
+
+<!-- ===== CATEGORY CARDS ===== -->
+<section class="category-section">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">Our Menu</div>
+      <h2 class="section-title mt-2">Choose Your <span>Craving</span></h2>
+      <p class="text-muted mt-2" style="max-width:460px;margin:auto;">Three beautiful categories, each crafted to satisfy your sweetest desires.</p>
+    </div>
+
+    <div class="row g-4">
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="0">
+        <a href="/services/icecream" class="cat-card">
+          <img src="/static/4.png" alt="Ice Cream" onerror="this.src='https://images.unsplash.com/photo-1497034825429-c343d7c6a68f?w=600&q=80'" />
+          <div class="cat-card-icon">🍦</div>
+          <div class="cat-card-overlay">
+            <div class="cat-card-title">Ice Cream</div>
+            <div class="cat-card-sub">Handcrafted scoops & cones</div>
+            <div class="cat-card-arrow">Explore <i class="bi bi-arrow-right"></i></div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <a href="/services/shake" class="cat-card">
+          <img src="/static/8.png" alt="Shakes" onerror="this.src='https://images.unsplash.com/photo-1572490122747-3968b75cc699?w=600&q=80'" />
+          <div class="cat-card-icon">🥤</div>
+          <div class="cat-card-overlay">
+            <div class="cat-card-title">Shakes</div>
+            <div class="cat-card-sub">Thick, creamy, irresistible</div>
+            <div class="cat-card-arrow">Explore <i class="bi bi-arrow-right"></i></div>
+          </div>
+        </a>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <a href="/services/family" class="cat-card">
+          <img src="/static/1.png" alt="Family Pack" onerror="this.src='https://images.unsplash.com/photo-1488900128323-21503983a07e?w=600&q=80'" />
+          <div class="cat-card-icon">👨‍👩‍👧</div>
+          <div class="cat-card-overlay">
+            <div class="cat-card-title">Family Pack</div>
+            <div class="cat-card-sub">Perfect for sharing the joy</div>
+            <div class="cat-card-arrow">Explore <i class="bi bi-arrow-right"></i></div>
+          </div>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Wave Up -->
+<div class="wave-divider" style="background:var(--soft-gray);">
+  <svg viewBox="0 0 1440 60" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" style="height:60px;">
+    <path d="M0,40 C480,0 960,70 1440,20 L1440,0 L0,0 Z" fill="white"/>
+  </svg>
+</div>
+
+<!-- ===== WHY CHOOSE US ===== -->
+<section class="why-section">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-md-5" data-aos="fade-right">
+        <div class="section-badge">Why DaSi?</div>
+        <h2 class="section-title mt-2">We Make Every <span>Scoop</span> Count</h2>
+        <p style="color:var(--text-mid);margin-top:1rem;line-height:1.8;">
+          At DaSi, we blend passion with the finest ingredients to create desserts that leave you craving more. Your happiness is our recipe.
+        </p>
+        <a href="/contact" class="btn-dasi-primary mt-3 d-inline-block">Get in Touch</a>
+      </div>
+      <div class="col-md-7">
+        <div class="row g-3">
+          {% for icon, title, desc in why_items|default:"" %}{% endfor %}
+
+          <!-- Hardcoded cards (keeping backend clean) -->
+          <div class="col-sm-6" data-aos="fade-up" data-aos-delay="0">
+            <div class="why-card">
+              <div class="why-icon">🌿</div>
+              <h5>Fresh Ingredients</h5>
+              <p>Sourced daily from trusted suppliers. No artificial flavors, only natural goodness.</p>
+            </div>
+          </div>
+          <div class="col-sm-6" data-aos="fade-up" data-aos-delay="100">
+            <div class="why-card">
+              <div class="why-icon">⚡</div>
+              <h5>Lightning Fast Service</h5>
+              <p>Your order, crafted and delivered with speed so your treat stays perfectly fresh.</p>
+            </div>
+          </div>
+          <div class="col-sm-6" data-aos="fade-up" data-aos-delay="200">
+            <div class="why-card">
+              <div class="why-icon">💰</div>
+              <h5>Affordable Luxury</h5>
+              <p>Premium quality at prices that make everyone smile. Indulgence without the guilt.</p>
+            </div>
+          </div>
+          <div class="col-sm-6" data-aos="fade-up" data-aos-delay="300">
+            <div class="why-card">
+              <div class="why-icon">❤️</div>
+              <h5>Made with Love</h5>
+              <p>Every recipe is crafted by passionate dessert artisans who live for the sweet life.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== REVIEWS ===== -->
+<section class="reviews-section">
+  <div class="container">
+    <div class="text-center mb-5" data-aos="fade-up">
+      <div class="section-badge">Reviews</div>
+      <h2 class="section-title mt-2">What Our <span>Customers</span> Say</h2>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="0">
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">The chocolate shake is absolutely divine! I've been coming back every week since I discovered DaSi. Nothing compares!</p>
+          <div class="d-flex align-items-center gap-3">
+            <img src="https://randomuser.me/api/portraits/women/32.jpg" class="reviewer-avatar" alt="Sara">
+            <div>
+              <p class="reviewer-name">Sara Malik</p>
+              <p class="reviewer-label mb-0">Loyal Customer · Faisalabad</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="100">
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">Best ice cream I've ever tasted. The mango sorbet is incredibly fresh. My whole family loves DaSi — worth every rupee!</p>
+          <div class="d-flex align-items-center gap-3">
+            <img src="https://randomuser.me/api/portraits/men/41.jpg" class="reviewer-avatar" alt="Ali">
+            <div>
+              <p class="reviewer-name">Ali Hassan</p>
+              <p class="reviewer-label mb-0">Food Blogger · Lahore</p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4" data-aos="fade-up" data-aos-delay="200">
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">Ordered a family pack for Eid — it was perfect! The packaging is elegant and the flavors were out of this world.</p>
+          <div class="d-flex align-items-center gap-3">
+            <img src="https://randomuser.me/api/portraits/women/68.jpg" class="reviewer-avatar" alt="Ayesha">
+            <div>
+              <p class="reviewer-name">Ayesha Noor</p>
+              <p class="reviewer-label mb-0">Regular Customer · Lahore</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===== CTA SECTION ===== -->
+<section class="cta-section">
+  <div class="container" data-aos="zoom-in">
+    <div class="cta-card">
+      <div class="cta-deco" style="top:-20px;right:-20px;">🍦</div>
+      <div class="cta-deco" style="bottom:-30px;left:-20px;">🥤</div>
+      <div class="section-badge" style="background:rgba(255,255,255,0.15);color:white;">Limited Time</div>
+      <h2 class="mt-2">Ready for Your Sweet <br>Escape?</h2>
+      <p>Order your favorite flavors now and experience the DaSi difference. Free delivery on orders above Rs 500!</p>
+      <div class="d-flex gap-3 justify-content-center flex-wrap">
+        <a href="/services" class="btn-dasi-primary" style="background:white;color:var(--choco);box-shadow:0 4px 20px rgba(0,0,0,0.15);">
+          <i class="bi bi-bag-heart me-2"></i>Order Now
+        </a>
+        <a href="/contact" class="btn-dasi-outline" style="border-color:rgba(255,255,255,0.6);color:white;">
+          Contact Us
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Handle the Django result variable gracefully
+  const query = "{{ result }}";
+  // No alert — just silent handling
+</script>
+{% endblock %}
